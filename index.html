@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HemoGuard AI — Hemorrhage Detection</title>
+  <meta name="description" content="Real-time wireless biomedical monitoring dashboard." />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="dashboard-wrapper">
+    
+    <!-- ═══════ SIDEBAR ═══════ -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-title">HemoGuard AI</div>
+        <div class="brand-subtitle">HEMORRHAGE DETECTION</div>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-header">NAVIGATION</div>
+        <a href="#" class="nav-item"><span class="nav-icon">⊞</span> Dashboard</a>
+      </div>
+
+      
+        <!-- ML PREDICTION PANEL -->
+      <div class="nav-section" style="padding: 0 16px;">
+        <div class="nav-header">ML PREDICTION</div>
+        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 14px; text-align: center;">
+          <div style="font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 6px;">MODEL STATUS</div>
+          <div id="ai-status" style="font-size: 1.3rem; font-weight: 700; letter-spacing: 0.05em; color: #64748b; transition: color 0.3s;">AWAITING</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.1em; margin-top: 10px; margin-bottom: 4px;">CONFIDENCE</div>
+          <div id="ai-confidence" style="font-size: 1.1rem; font-weight: 600; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace;">--%</div>
+          <div id="ai-ml-label" style="font-size: 0.65rem; color: var(--text-muted); margin-top: 8px; letter-spacing: 0.05em;">RandomForest · 3-Class</div>
+        </div>
+      </div>
+
+
+      <div class="nav-section">
+        <div class="nav-header">MONITORING</div>
+        <a href="#" class="nav-item active" id="nav-dashboard"><span class="nav-icon">~</span> Live Monitoring</a>
+        <a href="#" class="nav-item" id="nav-patients"><span class="nav-icon">👥</span> Patients</a>
+        <a href="#" class="nav-item"><span class="nav-icon">🕒</span> History</a>
+        <a href="#" class="nav-item"><span class="nav-icon">🔔</span> Alerts</a>
+        <a href="#" class="nav-item" id="nav-ai"><span class="nav-icon">🧠</span> AI Analysis</a>
+      </div>
+
+      <div class="nav-section" style="padding: 0 16px; margin-bottom: 20px;">
+        <div class="nav-header">SENSOR STATUS</div>
+        <div class="sensor-panel">
+          <div class="sensor-row">
+            <div class="sensor-label"><span class="dot red-dot" id="sens-ecg"></span> ECG Sensor</div>
+            <span class="sensor-status offline" id="sens-ecg-txt">NOT CONNECTED</span>
+          </div>
+          <div class="sensor-row">
+            <div class="sensor-label"><span class="dot red-dot" id="sens-ppg"></span> PPG Sensor</div>
+            <span class="sensor-status offline" id="sens-ppg-txt">NOT CONNECTED</span>
+          </div>
+          <div class="sensor-row">
+            <div class="sensor-label"><span class="dot red-dot" id="sens-bio"></span> Bioimpedance</div>
+            <span class="sensor-status offline" id="sens-bio-txt">NOT CONNECTED</span>
+          </div>
+          <div class="sensor-row">
+            <div class="sensor-label"><span class="dot red-dot" id="sens-temp"></span> Temperature</div>
+            <span class="sensor-status offline" id="sens-temp-txt">NOT CONNECTED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="nav-header">SYSTEM STATUS</div>
+        <div class="sys-status online"><span class="dot green-dot"></span> Online</div>
+      </div>
+    </aside>
+
+    <!-- ═══════ MAIN CONTENT ═══════ -->
+    <main class="main-content">
+      
+      <!-- ═══════ DASHBOARD VIEW ═══════ -->
+      <div id="view-dashboard" class="app-view active">
+        <!-- TOP BAR -->
+      <header class="top-bar">
+        <div class="top-title">
+          <span class="icon-shield">⛨</span> Patient Monitoring
+        </div>
+
+        <div class="top-controls">
+          <span class="control-label">DATA SOURCE:</span>
+          <select id="patient-select" class="dropdown light">
+            <option value="patient-1">Pt 1</option>
+            <option value="patient-2">Pt 2</option>
+            <option value="patient-3">Pt 3</option>
+          </select>
+          
+          <div class="ip-group" style="display:flex; align-items:center; margin-left:10px;">
+             <input id="esp-ip" class="dropdown dark" style="width:130px;" type="text" placeholder="ESP32 IP" value="192.168.4.1" />
+          </div>
+
+          <!-- ML RECORDING CONTROLS -->
+          <div class="control-group" style="border: 1px solid rgba(244,63,94,0.3); border-radius: 6px; padding: 2px 8px; margin-left:10px;">
+            <span style="font-size:0.6rem; color:#f43f5e; margin-right:5px; letter-spacing:0.05em;">DATASET LABEL</span>
+            <select id="ml-label-select" class="dropdown dark" style="color:#f43f5e; border-color: rgba(244,63,94,0.3); outline:none;">
+              <option value="0">0: STABLE</option>
+              <option value="1">1: WARNING</option>
+              <option value="2">2: CRITICAL</option>
+            </select>
+            <button id="record-toggle" class="btn btn-dark" style="color:#f43f5e; padding:4px 10px;">
+              <span class="icon" id="record-icon">⚪</span> RECORD
+            </button>
+            <span id="record-timer" style="font-family:'JetBrains Mono',monospace; font-size: 0.8rem; color:#f43f5e; margin-left:5px; width:40px; display:inline-block; text-align:right;">00:00</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- METRICS ROW -->
+      <div class="metrics-row">
+        
+        <!-- HR -->
+        <div class="metric-card">
+          <div class="mc-icon green">♡</div>
+          <div class="mc-value green" id="v-hr">—</div>
+          <div class="mc-normal">Normal: 60-100 bpm</div>
+          <div class="mc-label">HEART RATE<br><span>bpm</span></div>
+        </div>
+        
+        <!-- HRV -->
+        <div class="metric-card">
+          <div class="mc-icon purple">∿</div>
+          <div class="mc-value purple" id="v-hrv">—</div>
+          <div class="mc-normal">Normal: 50-100 ms</div>
+          <div class="mc-label">HRV (SDNN)<br><span>ms</span></div>
+        </div>
+
+        <!-- TEMP -->
+        <div class="metric-card">
+          <div class="mc-icon blue">🌡</div>
+          <div class="mc-value blue" id="v-temp">—</div>
+          <div class="mc-normal">Normal: 36.5-37.5 °C</div>
+          <div class="mc-label">TEMPERATURE<br><span>°C</span></div>
+        </div>
+
+
+
+        <!-- PTT -->
+        <div class="metric-card">
+          <div class="mc-icon yellow">🕒</div>
+          <div class="mc-value yellow" id="v-ptt">—</div>
+          <div class="mc-normal">Normal: 200-300 ms</div>
+          <div class="mc-label">PTT<br><span>ms</span></div>
+        </div>
+
+        <!-- BIO -->
+        <div class="metric-card">
+          <div class="mc-icon blue2">≈</div>
+          <div class="mc-value blue2" id="v-bio">—</div>
+          <div class="mc-normal">(NORMAL: 24Ω)</div>
+          <div class="mc-label">BIOIMPEDANCE<br><span>Ω</span></div>
+        </div>
+
+      </div>
+
+      <!-- WAVEFORMS -->
+      <div class="waveforms-row">
+        <!-- ECG -->
+        <div class="waveform-card">
+          <div class="wf-header">
+            <div class="wf-title green">▼ ECG Waveform</div>
+            <div class="wf-meta">500 samples</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="ecg-chart"></canvas>
+          </div>
+        </div>
+        
+        <!-- PPG -->
+        <div class="waveform-card">
+          <div class="wf-header">
+            <div class="wf-title blue">💧 PPG Waveform</div>
+            <div class="wf-meta">500 samples</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="ppg-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI CLINICAL INTERPRETATION Engine -->
+      <div class="ai-clinical-card" id="ai-clinical-card">
+        <div class="ai-header">
+           <div class="ai-title"><span class="icon">🧠</span> AI Clinical Interpretation Engine</div>
+           <div class="ai-confidence">Prediction Confidence: <span id="ai-conf-value">--%</span></div>
+        </div>
+        <div class="ai-body">
+           <div class="ai-reasons" id="ai-reasons-list">
+           </div>
+           <div class="ai-summary-box stable" id="ai-summary-box">
+             <div class="ai-sys-label">SYSTEM INTERPRETATION SUMMARY</div>
+             <div class="ai-sys-text stable" id="ai-sys-text">Awaiting data stream...</div>
+           </div>
+        </div>
+      </div>
+
+      <!-- ALERT BANNER -->
+      <div class="alert-banner" id="alert-banner">
+        <div class="alert-icon" id="alert-icon">⚠</div>
+        <div class="alert-title yellow" id="alert-title">LOW RISK</div>
+        <div class="alert-desc">
+          <span class="alert-bolt">⚡</span> 
+          <span id="alert-desc">LOW RISK — Some parameters are outside normal range. Continue monitoring.</span>
+        </div>
+      </div>
+
+      </div><!-- /view-dashboard -->
+
+      <!-- ═══════ HOSPITAL OVERVIEW VIEW ═══════ -->
+      <div id="view-patients" class="app-view" style="display: none;">
+        <header class="top-bar">
+          <div class="top-title">
+            <span class="icon-shield">👥</span> Hospital Overview
+          </div>
+          <div class="top-controls">
+            <span class="control-label">MULTI-PATIENT MONITORING</span>
+            <div class="live-indicator"><span class="icon-pulse">~</span> LIVE</div>
+          </div>
+        </header>
+
+        <div class="patients-grid" id="patients-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div><!-- /view-patients -->
+
+      <!-- ═══════ AI ANALYSIS VIEW ═══════ -->
+      <div id="view-ai" class="app-view" style="display: none;">
+        
+        <!-- HEADER -->
+        <header class="top-bar">
+          <div class="top-title">
+            <span class="icon-shield">🧠</span> Advanced Hemodynamic Intelligence Module
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500; letter-spacing: 0.05em; margin-top: 2px;">MULTIMODAL HEMODYNAMIC INTERPRETATION</div>
+          </div>
+          <div class="top-controls">
+            <span class="control-label">ANALYSIS STREAM</span>
+            <button id="ai-mode-toggle" class="mode-toggle sim" style="margin-left:12px; font-size: 0.75rem; padding: 4px 10px;">
+              <span id="ai-mode-label">SIMULATION</span>
+            </button>
+            <div id="ai-timestamp" style="font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; margin-left:15px; color: var(--text-secondary); background: var(--bg-input); padding: 4px 10px; border-radius: 4px;">--:--:--</div>
+          </div>
+        </header>
+
+        <!-- TOP: VITALS ROW (Miniaturized) -->
+        <div class="metrics-row ai-metrics-row" style="margin-bottom: 20px;">
+          <div class="metric-card"><div class="mc-value green" id="ai-v-hr">—</div><div class="mc-label">HEART RATE</div></div>
+          <div class="metric-card"><div class="mc-value purple" id="ai-v-hrv">—</div><div class="mc-label">HRV</div></div>
+          <div class="metric-card"><div class="mc-value blue" id="ai-v-temp">—</div><div class="mc-label">TEMPERATURE</div></div>
+
+          <div class="metric-card"><div class="mc-value yellow" id="ai-v-ptt">—</div><div class="mc-label">PTT</div></div>
+          <div class="metric-card"><div class="mc-value blue2" id="ai-v-bio">—</div><div class="mc-label">BIOIMPEDANCE</div></div>
+        </div>
+
+        <!-- MIDDLE: AI MAIN LAYOUT GRID -->
+        <div class="ai-layout-grid">
+          
+          <!-- LEFT COL: Signals & Explainability -->
+          <div class="ai-col-left">
+            <!-- Charts -->
+            <div class="waveform-card">
+               <div class="wf-header"><div class="wf-title green">▼ Fast ECG Signal Check</div><div class="wf-meta" id="ai-ecg-sqi">SQI: 100%</div></div>
+               <div class="chart-container" style="height:120px;"><canvas id="ai-ecg-chart"></canvas></div>
+            </div>
+            <div class="waveform-card">
+               <div class="wf-header"><div class="wf-title blue">💧 PPG Morphology</div><div class="wf-meta" id="ai-ppg-sqi">SQI: 100%</div></div>
+               <div class="chart-container" style="height:120px;"><canvas id="ai-ppg-chart"></canvas></div>
+            </div>
+            
+            <!-- AI Contribution -->
+            <div class="ai-clinical-card" style="margin-bottom:0; flex:1;">
+               <div class="ai-header" style="margin-bottom:12px; padding-bottom:8px;"><div class="ai-title">🔎 Feature Attribution Analysis (Model Influence Weights)</div></div>
+               <div class="ai-body" style="flex-direction:column; gap:10px;">
+                  <div id="ai-contrib-list" style="display:flex; flex-direction:column; gap:8px;">
+                     <!-- populated dynamically -->
+                  </div>
+               </div>
+            </div>
+
+            <!-- ML FEATURE RADAR -->
+            <div class="waveform-card" style="margin-top:12px;">
+               <div class="wf-header"><div class="wf-title" style="color:#f43f5e;">🎯 Multivariate Physiological Feature Distribution</div><div class="wf-meta" id="ml-radar-label" style="color:#f43f5e;">LIVE INPUT</div></div>
+               <div class="chart-container" style="height:220px; display:flex; align-items:center; justify-content:center;">
+                  <canvas id="ml-radar-chart"></canvas>
+               </div>
+            </div>
+          </div>
+          
+          <!-- RIGHT COL: Score, Decision, Trends, Advanced -->
+          <div class="ai-col-right">
+             <!-- Top Row: Score & Decision -->
+             <div class="ai-top-panels">
+               <div class="ai-score-panel" id="ai-score-box">
+                  <div class="ai-score-label">HEMODYNAMIC INSTABILITY (HIS)</div>
+                  <div class="ai-score-val-wrap"><span class="ai-score-val" id="ai-his-val">0</span><span class="ai-score-max">/100</span></div>
+                  <div class="ai-score-meta">
+                    <span id="ai-his-trend">→ STABLE</span>
+                    <span id="ai-his-conf">CONF: 99%</span>
+                  </div>
+               </div>
+               
+               <div class="ai-decision-panel" id="ai-decision-box">
+                  <div class="ai-decision-status" id="ai-decision-status">STABLE</div>
+                  <div class="ai-decision-action" id="ai-decision-action">Baseline configuration tracking active.</div>
+                  <div class="ai-decision-time" id="ai-decision-time">Estimated progression to critical: N/A</div>
+               </div>
+             </div>
+
+             <!-- MODEL DIAGNOSTICS PANEL -->
+             <div class="ai-clinical-card" style="padding: 16px; margin-bottom: 20px; background: rgba(15, 23, 42, 0.4);">
+                <div style="font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 12px; font-weight: 700;">MODEL DIAGNOSTICS & TELEMETRY</div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                   <div style="font-size: 0.75rem;"><span style="color: var(--text-muted);">Model:</span> <span style="color: var(--text-secondary);">RandomForest (3-Class)</span></div>
+                   <div style="font-size: 0.75rem;"><span style="color: var(--text-muted);">Feature Vector:</span> <span style="color: var(--text-secondary);">10 Dimensions</span></div>
+                   <div style="font-size: 0.75rem;"><span style="color: var(--text-muted);">Update Cycle:</span> <span style="color: var(--text-secondary);">1.5 Hz (Stable)</span></div>
+                   
+                   <div style="font-size: 0.75rem;"><span style="color: var(--text-muted);">Source:</span> <span id="diag-source" style="color: #38bdf8;">ESP32 Live Stream</span></div>
+                   <div style="font-size: 0.75rem;"><span style="color: var(--text-muted);">Latency:</span> <span id="diag-latency" style="color: #34d399;">~12ms</span></div>
+                   <div style="font-size: 0.75rem;"><span style="color: var(--text-muted);">SQI (Avg):</span> <span id="diag-sqi" style="color: #34d399;">98%</span></div>
+                </div>
+                
+                <div style="margin-top: 15px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05);">
+                   <div style="font-size: 0.65rem; color: var(--text-muted); margin-bottom: 8px;">PREDICTION PROBABILITIES</div>
+                   <div style="display: flex; gap: 20px;">
+                      <div style="flex: 1;"><div style="font-size:0.6rem; color:var(--text-muted);">STABLE</div><div id="prob-stable" style="font-family:'JetBrains Mono'; color:var(--accent-green);">0%</div></div>
+                      <div style="flex: 1;"><div style="font-size:0.6rem; color:var(--text-muted);">WARNING</div><div id="prob-warning" style="font-family:'JetBrains Mono'; color:var(--accent-yellow);">0%</div></div>
+                      <div style="flex: 1;"><div style="font-size:0.6rem; color:var(--text-muted);">CRITICAL</div><div id="prob-critical" style="font-family:'JetBrains Mono'; color:var(--accent-red);">0%</div></div>
+                   </div>
+                </div>
+             </div>
+             
+             <!-- Middle: Interpretations -->
+             <div class="ai-clinical-card">
+               <div class="ai-header" style="margin-bottom:12px; padding-bottom:8px;"><div class="ai-title"><span class="icon">⚕</span> Clinical Interpretation Matrix</div></div>
+               <div class="ai-reasons" id="ai-interp-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+             </div>
+
+             <!-- Bot: Trend History -->
+             <div class="waveform-card" style="margin-bottom:0; flex:1; display:flex; flex-direction:column;">
+                <div class="wf-header">
+                  <div class="wf-title">📉 Hemodynamic Instability Score (Filtered vs Raw)</div>
+                  <label class="adv-toggle" style="cursor:pointer; font-size:0.8rem; color:var(--text-secondary); display:flex; align-items:center; gap:6px;">
+                     <input type="checkbox" id="ai-adv-toggle"> Advanced Mode
+                  </label>
+                </div>
+                <!-- Dual pane: Chart or Adv -->
+                <div class="chart-container" id="ai-trend-container" style="flex:1; min-height:160px;">
+                   <canvas id="ai-trend-chart"></canvas>
+                </div>
+                
+                <!-- Advanced Data Pane (Hidden by default) -->
+                 <div id="ai-advanced-panel" class="ai-adv-panel" style="display:none; flex:1; min-height:160px; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                   <div class="adv-stat"><div class="adv-lbl">ΔHR/dt (bpm/s)</div><div class="adv-val" id="adv-hr-sl">—</div></div>
+                   <div class="adv-stat"><div class="adv-lbl">ΔPTT/dt (ms/s)</div><div class="adv-val" id="adv-ptt-sl">—</div></div>
+                   <div class="adv-stat"><div class="adv-lbl">ΔBio/dt (Ω/s)</div><div class="adv-val" id="adv-bio-sl">—</div></div>
+                   <div class="adv-stat"><div class="adv-lbl">HR StDev (σ)</div><div class="adv-val" id="adv-hr-var">—</div></div>
+                   <div class="adv-stat"><div class="adv-lbl">Time Window</div><div class="adv-val">10.0s</div></div>
+                   <div class="adv-stat"><div class="adv-lbl">Base Locked</div><div class="adv-val green" id="adv-base-lock">Calibrating...</div></div>
+                </div>
+             </div>
+
+             <!-- ML INPUT STREAM CHART -->
+             <div class="waveform-card" style="margin-bottom:0; flex:1; display:flex; flex-direction:column;">
+                <div class="wf-header">
+                  <div class="wf-title" style="color:#f43f5e;">📊 Real-Time Feature Vector Stream (Normalized Inputs)</div>
+                  <div class="wf-meta" id="ml-stream-count" style="color: var(--text-secondary);">0 samples</div>
+                </div>
+                <div class="chart-container" style="flex:1; min-height:180px;">
+                   <canvas id="ml-stream-chart"></canvas>
+                </div>
+                <div style="display:flex; gap:12px; padding:6px 12px; flex-wrap:wrap;">
+                  <span style="font-size:0.65rem; color:#38bdf8;">● HR</span>
+                  <span style="font-size:0.65rem; color:#facc15;">● PTT</span>
+                  <span style="font-size:0.65rem; color:#a78bfa;">● PPG</span>
+                  <span style="font-size:0.65rem; color:#34d399;">● Imp</span>
+                  <span style="font-size:0.65rem; color:#fb923c;">● Temp</span>
+                </div>
+             </div>
+          </div>
+          
+        </div>
+
+      </div><!-- /view-ai -->
+
+    </main>
+  </div><!-- /dashboard-wrapper -->
+
+  <script src="script.js"></script>
+</body>
+</html>

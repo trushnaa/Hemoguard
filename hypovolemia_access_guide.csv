@@ -1,0 +1,13 @@
+Step,Action,Details,URL,Notes
+1,Create PhysioNet Account,Register for free at PhysioNet to access credentialed datasets,https://physionet.org/register/,Required for MIMIC and most clinical datasets
+2,Complete CITI Training,Complete the CITI Data or Specimens Only Research training,https://physionet.org/settings/credentialing/,"Required for MIMIC-III access, takes ~2-3 hours"
+3,Sign Data Use Agreement,Sign the PhysioNet Credentialed Health Data Use Agreement,https://physionet.org/settings/credentialing/,One-time agreement for all credentialed datasets
+4,Access MIMIC-III Waveform DB,Download waveforms with ECG + PPG + ABP from ICU patients,https://physionet.org/content/mimic3wdb/1.0/,"Use wfdb Python library to convert to CSV: pip install wfdb"
+5,Filter Hypovolemia Cases,Filter MIMIC-III by ICD-9 diagnosis code 276.52 (hypovolemia),https://physionet.org/content/mimiciii/1.4/,"Join waveform records with clinical DB using subject_id"
+6,Direct CSV Download (No login),Download Pulse Transit Time PPG Dataset CSV files directly,https://physionet.org/content/pulse-transit-time-ppg/1.1.0/,"CSV folder has 66 recordings with ECG+PPG+PTT signals"
+7,Direct CSV Download (No login),Download BIDMC PPG Dataset (ECG+PPG from ICU patients),https://physionet.org/content/bidmc/1.0.0/,"53 records in CSV format with ECG + PPG + respiration"
+8,Python WFDB Library,Convert PhysioNet WFDB format to CSV using Python,https://github.com/MIT-LCP/wfdb-python,"pip install wfdb → wfdb.rdsamp() → pd.DataFrame → .to_csv()"
+9,Python Code Example - Read PTT Dataset,Code to download and extract PTT PPG dataset to CSV,See notes below,"import wfdb; record = wfdb.rdrecord('s01_sit'); import pandas as pd; df = pd.DataFrame(record.p_signal, columns=record.sig_name); df.to_csv('ecg_ppg_ptt.csv')"
+10,Access New 2026 MIMIC-III PPG Benchmark,Large-scale quality-assessed PPG+ECG benchmark (Feb 2026),https://physionet.org/content/mimic3-ppg-benchmark/1.0.0/,"Requires credentialing; includes blood pressure + ECG + PPG"
+11,Contact Study Authors,For LBNP hypovolemia raw signal data not publicly posted,https://pmc.ncbi.nlm.nih.gov/articles/PMC8963055/,Email corresponding author requesting data sharing per journal policy
+12,Use VitalDB (Intraoperative),Access intraoperative ECG + PPG + arterial waveform data,https://physionet.org/content/vitaldb/1.0.0/,"482 surgical patients; intraoperative hypovolemia common; 2026 release"

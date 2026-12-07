@@ -1,0 +1,39 @@
+Study,Source_DOI,Signal,Measurement_Site,LBNP_Stage_mmHg,Value_Median,Unit,Notes
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,Heart Rate,ECG,Baseline (0 mmHg),~60,bpm,Approximate median from published figures
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,Heart Rate,ECG,LBNP -30 mmHg,~75,bpm,Significant increase from baseline
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,Heart Rate,ECG,LBNP -75 mmHg,~89,bpm,Continued significant rise
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,Heart Rate,ECG,Symptomatic Phase,~105,bpm,75.4% above baseline
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,HRV RMSSD,ECG,Baseline (0 mmHg),High,ms,Significant HRV at rest
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,HRV RMSSD,ECG,LBNP -30 mmHg,Moderate,ms,No significant change yet
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,HRV RMSSD,ECG,LBNP -75 mmHg,Significantly Reduced,ms,Significant reduction at -75 mmHg stage
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,HRV RMSSD,ECG,Symptomatic Phase,Very Low,ms,Maximum autonomic suppression
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Height,Finger,Baseline (0 mmHg),Reference (100%),arbitrary units,Normalized to baseline
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Height,Finger,LBNP -30 mmHg,Significantly Reduced,arbitrary units,Significant decrease at -30 mmHg
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Height,Finger,Symptomatic Phase,-59.4% from baseline,arbitrary units,59.4% reduction from baseline
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Area,Finger,Baseline (0 mmHg),Reference (100%),arbitrary units,Normalized to baseline
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Area,Finger,Symptomatic Phase,-76.9% from baseline,arbitrary units,76.9% reduction - most sensitive finger PPG parameter
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Width50,Finger,Symptomatic Phase,-27.4% from baseline,arbitrary units,Pulse width at 50% amplitude
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Max Slope,Finger,Symptomatic Phase,-51.6% from baseline,arbitrary units,Maximum upstroke slope
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Height,Ear,LBNP -30 mmHg,No significant change,arbitrary units,Ear preserved until -75 mmHg
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Height,Ear,Symptomatic Phase,-39.3% from baseline,arbitrary units,Less reduction than finger
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,PPG Area,Ear,Symptomatic Phase,-61.0% from baseline,arbitrary units,Area most affected ear parameter
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,Systolic BP,Finger ABP,Baseline (0 mmHg),~120,mmHg,No significant change until -75 mmHg
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,Systolic BP,Finger ABP,LBNP -75 mmHg,Significantly Reduced,mmHg,Late hemodynamic change
+Convertino et al. 2011 Part1,10.1007/s10877-011-9316-y,Diastolic BP,Finger ABP,LBNP -30 mmHg,Increased significantly,mmHg,Compensatory diastolic rise
+Convertino et al. 2011 Part2,10.1007/s10877-011-9317-x,HRV HF Power (0.12-0.4 Hz),ECG,Baseline (0 mmHg),High,ms²,Parasympathetic indicator
+Convertino et al. 2011 Part2,10.1007/s10877-011-9317-x,HRV HF Power (0.12-0.4 Hz),ECG,LBNP -75 mmHg,>89% reduction,ms²,Significant sympathetic dominance
+Convertino et al. 2011 Part2,10.1007/s10877-011-9317-x,HRV LF Power (0.04-0.12 Hz),ECG,LBNP -75 mmHg,Significantly Reduced,ms²,Both LF and HF reduce
+Convertino et al. 2011 Part2,10.1007/s10877-011-9317-x,PPG-Cardiac Modulation (0.75-2.5 Hz),Finger,LBNP -75 mmHg,Significantly Reduced,%,"Consistent with reduced pulse pressure, key PTT-relevant parameter"
+Convertino et al. 2011 Part2,10.1007/s10877-011-9317-x,PPG-IF (0.12-0.18 Hz),Ear,LBNP -75 mmHg,>140% increase from baseline,%,Paradoxical increase - marker of progressive hypovolemia
+Convertino et al. 2011 Part2,10.1007/s10877-011-9317-x,PPG-Resp Modulation (0.19-0.3 Hz),Ear,Symptomatic Phase,Significant increase,%,Respiratory modulation dominates as hypovolemia progresses
+Blood Volume Decompensation ML Study,10.3390/s22041336,Heart Rate,ECG,Normovolemia,Normal range,bpm,Absolute vs relative hypovolemia classification study
+Blood Volume Decompensation ML Study,10.3390/s22041336,HRV Time Domain (HRVT),ECG,Hypovolemia,Reduced,ms,Feature used in ML classification
+Blood Volume Decompensation ML Study,10.3390/s22041336,HRV Poincare (HRVP),ECG,Hypovolemia,Reduced,ms,"SD1/SD2 Poincare plot metrics, altered in hypovolemia"
+Blood Volume Decompensation ML Study,10.3390/s22041336,HRV Frequency Domain (HRVF),ECG,Hypovolemia,Shifted LF/HF ratio,ms²,LF/HF ratio increases in hypovolemia
+Blood Volume Decompensation ML Study,10.3390/s22041336,PPG Amplitude (APPG),PPG,Hypovolemia,Reduced,arbitrary units,Peripheral vasoconstriction marker
+Blood Volume Decompensation ML Study,10.3390/s22041336,Pre-Ejection Period (PEP),ECG+SCG,Hypovolemia,Altered,ms,ECG R-wave to SCG aortic opening - PTT component
+Blood Volume Decompensation ML Study,10.3390/s22041336,PEP/LVET Ratio,ECG+SCG,Hypovolemia,Altered,ratio,Systolic time interval ratio - sensitive to preload
+Convertino LBNP PVP Study,10.1097/SHK.0000000000000152,HR,ECG,Baseline (0 mmHg),Normal,bpm,11 healthy subjects LBNP study
+Convertino LBNP PVP Study,10.1097/SHK.0000000000000152,HR,ECG,LBNP -30 mmHg,Increased,bpm,Early hypovolemia compensatory rise
+Convertino LBNP PVP Study,10.1097/SHK.0000000000000152,HR,ECG,Recovery,Significantly Reduced,bpm,Recovery from hypovolemia
+Convertino LBNP PVP Study,10.1097/SHK.0000000000000152,HRV,ECG,Recovery,Significantly Increased,ms,HRV restores on recovery - good biomarker of fluid restoration
